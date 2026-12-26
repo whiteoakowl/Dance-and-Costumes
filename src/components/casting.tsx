@@ -5,7 +5,7 @@ import { Modal } from './Modal';
 import { Badge, Card, CheckList, EmptyState, Field, ProgressRing, SearchInput, SearchSelect, StatusBadge, type Option } from './ui';
 import { useConfirm, useRun } from './feedback';
 import { useEditors } from './editors';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import {
   addCostumesToOwner,
   addDancersToCast,

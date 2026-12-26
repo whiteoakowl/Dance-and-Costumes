@@ -5,7 +5,7 @@ import { Modal } from './Modal';
 import { Badge, CheckList, Field, SearchSelect, type Option } from './ui';
 import { useConfirm, useRun } from './feedback';
 import { Avatar } from './photos';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { cancelWorkOrder, completeWorkOrder, createWorkOrders, reopenWorkOrder, startWorkOrder, updateWorkOrder, type WorkOrderInput } from '../data/actions';
 import { formatDate, formatDateTime, kindOf, volunteerName } from '../data/selectors';
 import { isOpenOrder, localNow, workStatusLabels, workTypeLabels } from '../data/workflow';

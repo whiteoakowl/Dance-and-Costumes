@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { WEEKDAY_NAMES, staffName } from '../data/studio';
 import { formatTime } from '../data/selectors';
 import type { Option } from './ui';

@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from '../lib/router';
 import { ArrowLeft, Image as ImageIcon, Printer } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import {
   accessoriesFor,
   ageFromBirthday,

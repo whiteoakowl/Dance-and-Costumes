@@ -1,0 +1,18 @@
+# Keeps packages up to date. Dependabot opens a pull request; the "Test & build" checks run on it,
+# and it only goes live once someone merges it. Security fixes are opened as soon as they're published.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # Small updates arrive together in one pull request.
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

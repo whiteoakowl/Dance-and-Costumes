@@ -1,6 +1,8 @@
 name: Test & build
 
-# Netlify builds and hosts the site. This checks every push and pull request.
+# Netlify builds and hosts the site. This checks every push and pull request before it goes live:
+# types, known security holes in packages, the unit tests, a production build, and the online-mode
+# security tests (sign-in, permissions, data isolation, spam limits) against a throwaway database.
 on:
   push:
     branches: [main]
@@ -10,9 +12,27 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: studio_ci
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway test values only — never real secrets.
+      CI_DATABASE_URL: postgres://postgres:postgres@localhost:5432/studio_ci
+      CI_SESSION_SECRET: ci-only-session-secret-not-used-anywhere-else-0123456789
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,5 +40,29 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Security audit (production packages)
+        run: npm audit --omit=dev --audit-level=high
+      - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      - name: Create Supabase-style roles in the test database
+        run: |
+          PGPASSWORD=postgres psql -h localhost -U postgres -d studio_ci -c "create role anon nologin; create role authenticated nologin; create role service_role nologin;"
+      - name: Build (also applies database migrations)
+        run: npm run build
+        env:
+          DATABASE_URL: ${{ env.CI_DATABASE_URL }}
+          SESSION_SECRET: ${{ env.CI_SESSION_SECRET }}
+      - name: Check the database is locked down
+        run: |
+          out=$(PGPASSWORD=postgres psql -h localhost -U postgres -d studio_ci -Atc "set role anon; select count(*) from studio.records" 2>&1 || true)
+          echo "$out"
+          echo "$out" | grep -q "permission denied" || { echo "::error::The public 'anon' role can read studio data"; exit 1; }
+      - name: Online-mode security tests
+        env:
+          DATABASE_URL: ${{ env.CI_DATABASE_URL }}
+          SESSION_SECRET: ${{ env.CI_SESSION_SECRET }}
+          TEST_BASE_URL: http://localhost:3100
+        run: |
+          npx next start -p 3100 > next.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:3100/api/health > /dev/null && break; sleep 1; done
+          npm run test:cloud || { cat next.log; exit 1; }

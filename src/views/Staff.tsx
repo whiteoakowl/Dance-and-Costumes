@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from '../lib/router';
 import { GraduationCap, KeyRound, Mail, Pencil, Phone, Plus, Power, Trash2 } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deleteStaff, saveAccount, saveStaff, setStaffStatus, type StaffInput } from '../data/studioActions';
 import { formatDate, formatTime, fullName } from '../data/selectors';
 import { fmtWeekdayDate } from '../data/time';
@@ -10,7 +10,7 @@ import { Badge, Card, DataTable, EmptyState, Field, PageHeader, SampleTag, Searc
 import { FormModal } from '../components/forms';
 import { useConfirm, useRun } from '../components/feedback';
 import { classWhen, money } from '../components/studioUi';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { addDays } from '../data/studio';
 import { todayStr } from '../data/ids';
 import type { ID, StaffMember } from '../data/types';

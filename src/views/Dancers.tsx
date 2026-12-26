@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from '../lib/router';
 import { Download, Pencil, Plus, Shirt, Theater, Trash2, Users , Wand2, Printer} from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { bulkUpdateDancers, deleteDancers } from '../data/actions';
 import { kindOf, ageFromBirthday, dancerCostumes, dancerParticipation, formatDate, fullName, sortedDancers } from '../data/selectors';
 import { Badge, BulkBar, Card, DataTable, EmptyState, PageHeader, SampleTag, SearchInput, StatusBadge, type Column } from '../components/ui';
@@ -10,7 +10,7 @@ import { useEditors } from '../components/editors';
 import { exportDancers } from '../lib/export';
 import { Avatar, PhotoGallery } from '../components/photos';
 import { openPrint } from './Print';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { attendanceRate, dancerClassIds, staffName } from '../data/studio';
 import { classWhen } from '../components/studioUi';
 import type { Dancer, ID } from '../data/types';

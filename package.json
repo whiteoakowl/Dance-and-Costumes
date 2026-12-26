@@ -5,19 +5,23 @@
   "type": "module",
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/build-sw.mjs",
+    "prebuild": "node scripts/migrate.mjs && node scripts/build-sw.mjs",
+    "migrate": "node scripts/migrate.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:cloud": "vitest run tests/cloud.integration.test.ts"
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^5.3.0",
     "@fontsource/dm-sans": "^5.3.0",
     "lucide-react": "^1.70.0",
     "next": "^16.4.6",
+    "postgres": "^4.3.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "26.6.6",

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from '../lib/router';
 import { Archive, ArrowRightLeft, CalendarPlus, Check, ClipboardSignature, DollarSign, FileSignature, HandCoins, Megaphone, PartyPopper, Pencil, Plus, Printer, RotateCcw, Ticket, Trash2, Trophy, UserPlus, Users, X } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import {
   addFundraiserTransaction,
   approveRegistration,
@@ -42,7 +42,7 @@ import { useConfirm, useRun, useToast } from '../components/feedback';
 import { classOptions, currentYear, money, useStaffOptions } from '../components/studioUi';
 import { Progress } from '../components/charts';
 import { openPrint } from './Print';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import type { Database, EventQuestion, Fundraiser, ID, Policy, RegistrationRequest, SignupEvent, SignupEventType, TicketedEvent, TicketType } from '../data/types';
 
 export const eventTypeLabels: Record<SignupEventType, string> = { recital: 'Recital', competition: 'Competition', convention: 'Convention', workshop: 'Workshop', master_class: 'Master class', fundraiser: 'Fundraiser', party: 'Party', picture_day: 'Picture day', rehearsal: 'Rehearsal', audition: 'Audition', camp: 'Camp', community: 'Community performance', other: 'Other' };

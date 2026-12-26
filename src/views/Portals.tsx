@@ -1,10 +1,11 @@
 import { useNavigate } from '../lib/router';
 import { Briefcase, Crown, GraduationCap, Home, LogIn, Theater } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { touchAccount } from '../data/studioActions';
 import { portalLabels, portalOf, roleLabels, type Portal } from '../data/studio';
 import { Card, PageHeader } from '../components/ui';
-import { setViewer, useViewer } from '../lib/session';
+import { setViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { portalHome } from '../lib/nav';
 
 const PORTALS: { portal: Portal; icon: typeof Crown; description: string }[] = [

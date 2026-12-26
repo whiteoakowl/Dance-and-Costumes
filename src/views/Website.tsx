@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { Link, useNavigate, useParams, appHref } from '../lib/router';
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Globe, GripVertical, Laptop, Monitor, Palette, Plus, Smartphone, Tablet, Trash2, Undo2, Upload } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { addPage, blockLabels, deletePage, discardDraft, hasUnpublished, newBlock, pageTemplates, publishPage, reorderPages, saveSiteStyle, setDraftBlocks, unpublishPage, updatePageMeta } from '../data/website';
 import { formatDate, formatDateTime, formatTime } from '../data/selectors';
 import { staffName, WEEKDAY_NAMES } from '../data/studio';
@@ -12,7 +12,7 @@ import { useConfirm, useRun } from '../components/feedback';
 import { MediaPicker, StoredImage } from '../components/media';
 import { currentYear, money } from '../components/studioUi';
 import { embedUrl } from './Media';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { updateSettings } from '../data/actions';
 import { fileUrl } from '../lib/files';
 import type { Database, ID, SiteBlock, SiteBlockType, SitePage } from '../data/types';

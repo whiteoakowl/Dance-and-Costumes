@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Database as DbIcon, Download, Plus, RotateCcw, Pencil, Sparkles, Tags, Trash2, Upload, X } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { countSampleRecords, eraseAllData, loadSampleData, removeSampleData, renameOption, restoreBackup, updateSettings, type OptionList } from '../data/actions';
 import { useSearchParams } from '../lib/router';
+import { useCloud } from '../data/cloud';
+import { SystemHealth } from '../components/SystemHealth';
 import { PlatformSettings } from './SettingsPlatform';
 import { Card, Field, PageHeader, Tabs } from '../components/ui';
 import { useConfirm, useRun, useToast } from '../components/feedback';
@@ -71,7 +73,8 @@ export function SettingsPage() {
   const run = useRun();
   const toast = useToast();
   const [params, setParams] = useSearchParams();
-  const tab = (params.get('tab') as 'general' | 'studio' | 'billing' | 'programs' | 'reminders') || 'general';
+  const tab = (params.get('tab') as 'general' | 'studio' | 'billing' | 'programs' | 'reminders' | 'health') || 'general';
+  const cloud = useCloud();
   const renameEverywhere = (list: OptionList, a: string, b: string) => {
     const n = run(() => renameOption(list, a, b));
     if (n !== undefined) toast.success(`Renamed to “${b.trim()}”${n ? ` and updated ${n} record${n === 1 ? '' : 's'}` : ''}.`);
@@ -120,9 +123,12 @@ export function SettingsPage() {
           { value: 'billing', label: 'Billing' },
           { value: 'programs', label: 'Programs & options' },
           { value: 'reminders', label: 'Reminders' },
+          ...(cloud.mode === 'cloud' ? [{ value: 'health' as const, label: 'System health' }] : []),
         ]}
       />
-      {tab !== 'general' ? (
+      {tab === 'health' ? (
+        <SystemHealth />
+      ) : tab !== 'general' ? (
         <PlatformSettings tab={tab} />
       ) : (
       <div className="settings-grid">

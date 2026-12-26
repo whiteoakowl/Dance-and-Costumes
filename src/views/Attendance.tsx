@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from '../lib/router';
 import { CheckCheck, ClipboardCheck, Download, Lock, Save } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { saveAttendance } from '../data/studioActions';
 import { formatDate, formatTime, fullName } from '../data/selectors';
 import { addDays, attendanceLabels, attendanceRate, enrolledDancerIds, occurrencesBetween, staffClassIds, staffName } from '../data/studio';
@@ -9,7 +9,7 @@ import { Card, EmptyState, PageHeader, SearchSelect, Tabs } from '../components/
 import { useRun } from '../components/feedback';
 import { Avatar } from '../components/photos';
 import { classOptions, currentYear, download, toCsv } from '../components/studioUi';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { todayStr } from '../data/ids';
 import type { AttendanceStatus, ID } from '../data/types';
 

@@ -6,7 +6,7 @@ import { createInvoiceIn, recordPaymentIn } from './financeActions';
 import { currentVersion, eligibleDancers, eventCounts, round2, takenSeats, ticketsSold } from './platform';
 import { enrolledDancerIds } from './studio';
 import { fmtDate } from './time';
-import type { EventRegistration, Fundraiser, ID, Policy, RegistrationRequest, SignupEvent, Team, TicketedEvent } from './types';
+import type { Database, EventRegistration, Fundraiser, ID, Policy, RegistrationRequest, SignupEvent, Team, TicketedEvent } from './types';
 
 const stamp = () => {
   const t = nowIso();
@@ -182,7 +182,8 @@ export function cancelRegistration(regId: ID) {
 
 export type RegistrationInput = Omit<RegistrationRequest, 'id' | 'createdAt' | 'updatedAt' | 'isSample' | 'status' | 'invoiceId' | 'reviewNote' | 'reviewedBy' | 'reviewedAt' | 'submittedBy' | 'result' | 'fee'>;
 
-export function submitRegistration(input: RegistrationInput): ID {
+/** Checks the form's required answers (same rules in the browser and on the server). */
+export function validateRegistrationInput(input: RegistrationInput) {
   if (input.kind === 'new') {
     req(input.parent.firstName, 'Parent first name');
     if (!input.familyId) {
@@ -197,13 +198,24 @@ export function submitRegistration(input: RegistrationInput): ID {
     if (!input.familyId) req(input.emergency.phone, 'Emergency contact phone');
   } else if (!input.existingDancerId) throw new ValidationError('Choose the dancer.');
   if (!input.classIds.length && !input.dropClassIds.length) throw new ValidationError('Choose at least one class.');
+}
+
+/** Builds the registration request record, checking dates, classes and required policies. */
+export function buildRegistration(db: Database, input: RegistrationInput, by: string): RegistrationRequest {
+  validateRegistrationInput(input);
+  const year = input.schoolYearId ? db.schoolYears.find((y) => y.id === input.schoolYearId) : undefined;
+  if (year?.registrationEnd && year.registrationEnd < todayStr() && input.kind === 'new') throw new ValidationError(`Registration for ${year.name} closed ${fmtDate(year.registrationEnd)}.`);
+  if (input.classIds.some((id) => !db.classes.some((c) => c.id === id))) throw new ValidationError('One of the chosen classes is no longer offered.');
+  const required = db.policies.filter((p) => p.active && p.requiresSignature && p.audience === 'all');
+  const missing = required.filter((p) => !input.agreedPolicyIds.includes(p.id));
+  if (input.kind === 'new' && missing.length) throw new ValidationError(`Please agree to: ${missing.map((p) => p.title).join(', ')}.`);
+  return { ...input, ...stamp(), status: 'pending', fee: input.kind === 'new' ? db.settings.registrationFee : 0, invoiceId: null, reviewNote: '', reviewedBy: '', reviewedAt: '', submittedBy: by, result: '' };
+}
+
+export function submitRegistration(input: RegistrationInput): ID {
+  validateRegistrationInput(input);
   return commit((db) => {
-    const year = input.schoolYearId ? db.schoolYears.find((y) => y.id === input.schoolYearId) : undefined;
-    if (year?.registrationEnd && year.registrationEnd < todayStr() && input.kind === 'new') throw new ValidationError(`Registration for ${year.name} closed ${fmtDate(year.registrationEnd)}.`);
-    const required = db.policies.filter((p) => p.active && p.requiresSignature && p.audience === 'all');
-    const missing = required.filter((p) => !input.agreedPolicyIds.includes(p.id));
-    if (input.kind === 'new' && missing.length) throw new ValidationError(`Please agree to: ${missing.map((p) => p.title).join(', ')}.`);
-    const rec: RegistrationRequest = { ...input, ...stamp(), status: 'pending', fee: input.kind === 'new' ? db.settings.registrationFee : 0, invoiceId: null, reviewNote: '', reviewedBy: '', reviewedAt: '', submittedBy: actorName(), result: '' };
+    const rec = buildRegistration(db, input, actorName());
     db.registrations.push(rec);
     logActivity(db, input.kind === 'new' ? 'Registration submitted' : 'Enrollment change requested', `${input.dancer.firstName || db.dancers.find((d) => d.id === input.existingDancerId)?.firstName} — ${input.classIds.length} class(es)`, '/registration');
     return rec.id;

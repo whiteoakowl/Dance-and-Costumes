@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { CalendarHeart, ClipboardList, FileText, HandHeart, History, Printer, Shirt, Theater, Users, Wand2, Warehouse, Wrench } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { fullName, sortedCategories, sortedDancers, sortedLocations } from '../data/selectors';
 import { Card, PageHeader } from '../components/ui';
 import { openPrint, type ReportKey } from './Print';

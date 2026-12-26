@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { FileText, Film, Image as ImageIcon, Music, Paperclip, Upload } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { addMediaRecord } from '../data/mediaActions';
 import { newId } from '../data/ids';
 import { deleteFile, downloadStoredFile, formatBytes, MAX_FILE_BYTES, saveFile, useFileUrl } from '../lib/files';

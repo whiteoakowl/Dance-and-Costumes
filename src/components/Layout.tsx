@@ -1,15 +1,18 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from '../lib/router';
 import { ArrowLeftRight, Eye, Lock, Menu, Settings, Sparkles, X } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { countSampleRecords } from '../data/actions';
 import { touchAccount } from '../data/studioActions';
 import { portalLabels, portalOf, roleLabels } from '../data/studio';
-import { setViewer, useViewer } from '../lib/session';
+import { setViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { inboxFor, notificationsFor } from '../data/commsActions';
 import { NAV_ITEMS, canVisit, portalHome } from '../lib/nav';
 import { EmptyState } from './ui';
 import { AppStatusBanners, InstallAppButton } from './InstallApp';
+import { AccountControls, SyncBanner } from './auth';
+import { useCloud } from '../data/cloud';
 import type { Role } from '../data/types';
 
 const ROLE_ORDER: Role[] = ['owner', 'office_admin', 'office_assistant', 'teacher', 'assistant_teacher', 'performance_staff', 'parent', 'dancer'];
@@ -58,6 +61,7 @@ export function ViewAsSelect({ compact }: { compact?: boolean }) {
 export function Layout({ children }: { children: ReactNode }) {
   const db = useDb();
   const v = useViewer();
+  const cloud = useCloud();
   const [open, setOpen] = useState(false);
   const location = useLocation();
   useEffect(() => {
@@ -89,12 +93,14 @@ export function Layout({ children }: { children: ReactNode }) {
             <X size={18} />
           </button>
         </div>
-        <NavLink to="/portals" className={({ isActive }) => `portal-switch ${isActive ? 'active' : ''}`}>
-          <ArrowLeftRight size={15} />
-          <span>
-            {portalLabels[v.portal]} <span className="faint">· switch portal</span>
-          </span>
-        </NavLink>
+        {(cloud.mode !== 'cloud' || v.can('accounts.manage')) && (
+          <NavLink to="/portals" className={({ isActive }) => `portal-switch ${isActive ? 'active' : ''}`}>
+            <ArrowLeftRight size={15} />
+            <span>
+              {portalLabels[v.portal]} <span className="faint">· switch portal</span>
+            </span>
+          </NavLink>
+        )}
         <nav className="nav">
           {items.map(({ to, label, icon: Icon, end, section }) => {
             if (seen.has(to + label)) return null;
@@ -120,7 +126,8 @@ export function Layout({ children }: { children: ReactNode }) {
             </NavLink>
           )}
           <InstallAppButton />
-          <ViewAsSelect />
+          {(cloud.mode !== 'cloud' || v.can('accounts.manage')) && <ViewAsSelect />}
+          <AccountControls />
           {v.can('settings.edit') && (
             <NavLink to="/settings" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <Settings size={18} />
@@ -139,11 +146,12 @@ export function Layout({ children }: { children: ReactNode }) {
           <InstallAppButton compact />
         </header>
         <AppStatusBanners />
-        {!isOwner && v.account && (
+        <SyncBanner />
+        {!isOwner && v.account && (cloud.mode !== 'cloud' || v.account.id !== cloud.account?.id) && (
           <div className="preview-banner">
             <Eye size={15} />
             <span>
-              Previewing the <strong>{portalLabels[v.portal]}</strong> as <strong>{v.account.displayName}</strong> ({roleLabels[v.account.role]}). Browser-only preview — not a secure login.
+              Previewing the <strong>{portalLabels[v.portal]}</strong> as <strong>{v.account.displayName}</strong> ({roleLabels[v.account.role]}). {cloud.mode === 'cloud' ? 'Preview only — you are still signed in as yourself.' : 'Browser-only preview — not a secure login.'}
             </span>
             <Link to="/portals" className="btn btn-ghost btn-sm">
               Switch portal

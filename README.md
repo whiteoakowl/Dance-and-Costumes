@@ -82,10 +82,14 @@ The site is an installable web app (PWA) called **Dance Studio & Costumes**.
 
 Files: `public/manifest.webmanifest` (name, icons, colours), `public/icons/` (Android, iPhone and browser-tab icons, drawn from `icon.svg` / `icon-full.svg`), `public/offline.html`, and `pwa/sw.js` (the service worker; `npm run build` stamps a new version into `public/sw.js` so every deploy replaces the old saved copy). Screens you've opened before work offline; others show the offline page. `public/_headers` tells Netlify not to cache `sw.js` so updates arrive quickly. The service worker only runs in the built app (`npm run build` then `npm start`), not in `npm run dev`. It never caches requests to other sites, such as a database.
 
+## Two modes
+
+- **Browser-only** (no database connected): data stays on the device; "Viewing as" is a preview, not a login.
+- **Online** (when `DATABASE_URL` and `SESSION_SECRET` are set in Netlify): data is stored in Supabase, everyone signs in, and each person only receives what their role allows. See **[OPERATIONS.md](OPERATIONS.md)** for setup, security, backups, monitoring and updates.
+
 ## Not connected yet (by design)
 
-- **Logins** are a "Viewing as" preview, not secure sign-in.
-- **Online payments** run in test mode: no card is charged and no card numbers are collected or stored. Office-recorded cash/check/bank payments are real records.
+- **Online payments** aren't connected. In browser-only mode they're simulated; online, parents are asked to pay the office, and only staff with billing permission can record payments. No card numbers are ever collected or stored.
 - **Email and SMS** aren't sent: messages and reminders are delivered to portal inboxes, and every delivery is marked "provider not connected".
 - **Files** (media, videos) are stored in this browser's IndexedDB. Files up to 8 MB are included in the backup; larger videos stay on this device.
 
@@ -108,8 +112,8 @@ On first launch the app loads sample families, staff, classes, a recital with a 
 ```bash
 npm install
 npm run dev      # local development server at http://localhost:3000
-npm test         # data-layer tests
-npm run build    # production build (also writes public/sw.js)
+npm test         # data-layer and permission tests
+npm run build    # production build (applies database migrations if DATABASE_URL is set, writes public/sw.js)
 npm start        # run the production build locally
 ```
 
@@ -122,4 +126,6 @@ Next.js (App Router) + React + TypeScript, lucide icons, and Cormorant Garamond 
 - `src/app/` — one folder per page address (e.g. `src/app/(app)/dancers/[id]/page.tsx` is `/dancers/<id>`). `(app)` pages get the sidebar and portal checks; `(public)` pages (`/site`, `/register`, `/print/…`) don't.
 - `src/views/` — the screens themselves. Each `page.tsx` just shows one of them.
 - `src/lib/router.tsx` — `Link`, `NavLink`, `useNavigate`, `useParams`, `useSearchParams` on top of Next.js navigation, used by every screen.
-- Data still lives in the browser for now, so screens render in the browser only (`src/app/ClientRoot.tsx`). Old `#/…` links saved in website pages or messages still work.
+- `src/server/` — server-only code: database access, sign-in, sessions, and `policy.ts` (who can see and change what).
+- `src/app/api/` — the server endpoints the app talks to. `supabase/migrations/` — database tables.
+- Screens render in the browser (`src/app/ClientRoot.tsx`), which also decides between sign-in, setup and the app. Old `#/…` links saved in website pages or messages still work.

@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link } from '../lib/router';
 import { CalendarDays, Check, ClipboardCheck, Clock, HeartPulse, School, Shirt } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { ageFromBirthday, dancerCostumes, formatDate, formatTime, fullName, isUpcomingPerformance } from '../data/selectors';
 import { addDays, enrolledDancerIds, occurrencesBetween, payPeriodFor, payrollSummary, staffClassIds, staffName, WEEKDAY_NAMES } from '../data/studio';
 import { Card, EmptyState, PageHeader, StatCard, StatusBadge } from '../components/ui';
 import { AnnouncementsCard, NoticesCard, announcementsFor } from '../components/notices';
 import { Avatar } from '../components/photos';
 import { classWhen } from '../components/studioUi';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { StudioCalendar } from './Calendar';
 import { todayStr } from '../data/ids';
 import { todayHeading } from '../data/time';

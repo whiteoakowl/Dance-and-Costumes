@@ -1,12 +1,12 @@
 import { Link } from '../lib/router';
 import { Activity, CalendarDays, CalendarPlus, ClipboardCheck, GraduationCap, Plus, School, UserPlus, Users, UsersRound } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { formatDateTime, formatTime } from '../data/selectors';
 import { addDays, attendanceRate, enrolledDancerIds, occurrencesBetween, staffName } from '../data/studio';
 import { Card, StatCard } from '../components/ui';
 import { AnnouncementsCard, announcementsFor } from '../components/notices';
 import { useEditors } from '../components/editors';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { currentYear } from '../components/studioUi';
 import { todayStr } from '../data/ids';
 

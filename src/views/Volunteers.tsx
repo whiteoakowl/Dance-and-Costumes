@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from '../lib/router';
 import { CalendarClock, CalendarHeart, Download, HandHeart, Mail, MessageSquare, Pencil, Phone, Plus, Trash2 , Printer, Wrench} from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deleteVolunteers } from '../data/actions';
 import { availableSlots, formatDate, formatTime, isUpcomingPerformance, slotLabel, sortedSlots, volunteerName } from '../data/selectors';
 import { BulkBar, Card, DataTable, EmptyState, PageHeader, SampleTag, SearchInput, type Column } from '../components/ui';

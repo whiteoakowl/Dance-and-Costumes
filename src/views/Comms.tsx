@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams, appHref } from '../lib/router';
 import { AlertTriangle, ArrowDown, ArrowUp, Bell, CalendarClock, Copy, Eye, FileText, Inbox, Mail, MessageSquare, Newspaper, Paperclip, Plus, Save, Send, Trash2, Zap } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import {
   deleteMessage,
   deleteTemplate,
@@ -32,7 +32,7 @@ import { FormModal } from '../components/forms';
 import { useConfirm, useRun, useToast } from '../components/feedback';
 import { FileChip, MediaPicker, StoredImage } from '../components/media';
 import { classOptions } from '../components/studioUi';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import type { Channel, Database, ID, Message, NewsletterBlock, RecipientSpec } from '../data/types';
 
 const channelLabel: Record<Channel, string> = { email: 'Email', sms: 'Text alert', newsletter: 'Newsletter' };

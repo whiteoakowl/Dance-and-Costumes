@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from '../lib/router';
 import { AlertTriangle, CalendarClock, ClipboardList, History, Plus, Printer, Sparkles, Wrench } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { formatDateTime, kindOf, volunteerName } from '../data/selectors';
 import { isOpenOrder, noteTypeLabels, workTypeLabels } from '../data/workflow';
 import { Card, EmptyState, PageHeader, SearchInput, StatCard, Tabs } from '../components/ui';

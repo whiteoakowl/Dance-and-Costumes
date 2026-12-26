@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from '../lib/router';
 import { CalendarHeart, Copy, Download, Pencil, Plus, Theater, Trash2 , Printer} from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deleteShow, duplicateShow } from '../data/actions';
 import { buildOverview, byId, formatDate, formatTime, ownerCostumeIds, ownerDancerIds, showDateLabel, castsFor } from '../data/selectors';
 import { Badge, Card, DataTable, EmptyState, PageHeader, SampleTag, SearchInput, type Column } from '../components/ui';

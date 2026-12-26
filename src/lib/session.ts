@@ -1,5 +1,4 @@
-import { useSyncExternalStore } from 'react';
-import { getDb, useDb } from '../data/store';
+import { getDb } from '../data/store';
 import { accountFamilyId, permissionsOf, portalOf, type Permission, type Portal } from '../data/studio';
 import type { Database, ID, UserAccount } from '../data/types';
 
@@ -58,11 +57,9 @@ export function buildViewer(db: Database, account: UserAccount | undefined): Vie
   };
 }
 
-export function useViewer(): Viewer {
-  const db = useDb();
-  const id = useSyncExternalStore(subscribe, () => viewerId, () => viewerId);
-  return buildViewer(db, resolveViewer(db, id));
-}
+/** Which account is being viewed (see useViewer in ./useViewer). */
+export const getViewerId = () => viewerId;
+export const subscribeViewer = subscribe;
 
 /** Name recorded in logs and audit trails for the current viewer. */
 export function actorName() {

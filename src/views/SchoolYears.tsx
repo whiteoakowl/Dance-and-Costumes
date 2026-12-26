@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Link } from '../lib/router';
 import { Archive, CalendarOff, Copy, DoorOpen, GraduationCap, Pencil, Plus, Star, Trash2 } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { copyClassesToYear, deleteClassroom, deleteSchoolYear, deleteStudioEvent, saveClassroom, saveSchoolYear, setSchoolYearStatus, type SchoolYearInput } from '../data/studioActions';
 import { formatDate } from '../data/selectors';
 import { enrolledDancerIds } from '../data/studio';
 import { Badge, Card, EmptyState, Field, PageHeader, SampleTag } from '../components/ui';
 import { FormModal } from '../components/forms';
 import { useConfirm, useRun } from '../components/feedback';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { todayStr } from '../data/ids';
 import { CalendarEntryForm, entryTypeLabels } from './Calendar';
 import type { Classroom, ID, SchoolYear } from '../data/types';

@@ -1,12 +1,12 @@
 import { Link } from '../lib/router';
 import { CalendarHeart, Shirt, Theater, Wrench } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { buildOverview, formatDate, formatTime, isUpcomingPerformance, isUpcomingShow, itemsOf } from '../data/selectors';
 import { addDays } from '../data/studio';
 import { isOpenOrder, workTypeLabels } from '../data/workflow';
 import { Card, PageHeader, ProgressRing, StatCard } from '../components/ui';
 import { AnnouncementsCard, announcementsFor } from '../components/notices';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { todayStr } from '../data/ids';
 
 export function PerformanceDashboard() {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from '../lib/router';
 import { BarChart3, Download, DollarSign, GraduationCap, Shirt, Ticket, TrendingUp, Users } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { ageFromBirthday } from '../data/selectors';
 import { attendanceRate, staffName } from '../data/studio';
 import { availability, eventCounts, fundraiserRaised, invoiceBalance, refundedFor, round2, ticketsSold } from '../data/platform';

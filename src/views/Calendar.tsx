@@ -1,7 +1,7 @@
 import { useMemo, useState, type DragEvent } from 'react';
 import { Link } from '../lib/router';
 import { AlertTriangle, CalendarPlus, ChevronLeft, ChevronRight, ClipboardCheck, Undo2, XCircle } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { cancelSession, deleteStudioEvent, rescheduleSession, restoreSession, saveStudioEvent, ConflictError, type RescheduleInput, type StudioEventInput } from '../data/studioActions';
 import { formatDate, formatTime } from '../data/selectors';
 import { WEEKDAY_NAMES, addDays, closureOn, enrolledDancerIds, fromMinutes, minutes, occurrenceConflicts, occurrencesBetween, parseDate, startOfWeek, staffName, toDateStr, type Occurrence } from '../data/studio';
@@ -10,7 +10,7 @@ import { FormModal } from '../components/forms';
 import { Modal } from '../components/Modal';
 import { useConfirm, useRun, useToast } from '../components/feedback';
 import { useStaffOptions } from '../components/studioUi';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { todayStr } from '../data/ids';
 import type { CalendarEntryType, ID, StudioEvent } from '../data/types';
 

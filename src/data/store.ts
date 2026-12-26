@@ -1,4 +1,3 @@
-import { useSyncExternalStore } from 'react';
 import type { Database } from './types';
 import { buildSampleData, addSamplePropsAndVolunteers, addSampleWorkOrders } from './sample';
 import { addSampleStudio } from './sampleStudio';
@@ -204,9 +203,24 @@ function load(): Database {
 
 let saveError: string | null = null;
 
+/**
+ * Where this browser keeps its copy. Browser-only mode: the studio's data itself.
+ * Online mode: a cache of what the signed-in person may see (cleared on sign-out).
+ */
+let storageKey = STORAGE_KEY;
+/** Online mode: called after every change so it can be sent to the server. */
+let syncHook: ((prev: Database, next: Database) => void) | null = null;
+
+export function setStorageKey(key: string) {
+  storageKey = key;
+}
+export function setSyncHook(hook: typeof syncHook) {
+  syncHook = hook;
+}
+
 function persist(db: Database) {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    localStorage.setItem(storageKey, JSON.stringify(db));
     saveError = null;
   } catch (err) {
     saveError = 'Your changes could not be saved in this browser (storage may be full or disabled).';
@@ -236,17 +250,32 @@ export function subscribe(listener: () => void) {
  * may modify freely; it may return a value (e.g. a new record id).
  */
 export function commit<T>(mutator: (db: Database) => T): T {
+  const prev = state;
   const draft = structuredClone(state);
   const result = mutator(draft);
   persist(draft);
   state = draft;
   emit();
+  syncHook?.(prev, draft);
   return result;
 }
 
-/** Replace the entire database (used by restore/reset). */
+/** Replace the entire database (used by restore/reset). In online mode the change is sent to the server too. */
 export function replaceDb(next: Database) {
+  const prev = state;
   persist(next);
+  state = next;
+  emit();
+  syncHook?.(prev, next);
+}
+
+/** Show data that came from the server (no sync back). */
+export function loadServerDb(next: Database) {
+  try {
+    persist(next);
+  } catch {
+    /* the cache is optional */
+  }
   state = next;
   emit();
 }
@@ -258,7 +287,7 @@ export function getSaveError() {
 // Keep multiple open tabs in sync.
 if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
-    if (e.key !== STORAGE_KEY || !e.newValue) return;
+    if (e.key !== storageKey || !e.newValue) return;
     try {
       state = normalizeDatabase(JSON.parse(e.newValue));
       emit();
@@ -268,10 +297,6 @@ if (typeof window !== 'undefined') {
   });
 }
 
-/** React hook: re-renders whenever the database changes. */
-export function useDb(): Database {
-  return useSyncExternalStore(subscribe, getDb, getDb);
-}
 
 /** For tests only. */
 export function __setDbForTests(db: Database) {

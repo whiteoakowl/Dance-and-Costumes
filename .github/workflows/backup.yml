@@ -1,0 +1,57 @@
+name: Nightly database backup
+
+# A second copy of the studio data, separate from Supabase's own backups.
+# Needs a repository secret named BACKUP_DATABASE_URL (Settings → Secrets and variables → Actions).
+# Use the Supabase "Session pooler" connection string (port 5432). Without the secret this does nothing.
+# Backups are kept as private workflow artifacts for 30 days, and are encrypted with
+# BACKUP_PASSPHRASE when that secret is set (recommended: anyone with access to this repo's
+# Actions could otherwise download customer data).
+on:
+  schedule:
+    - cron: '17 8 * * *' # every day, early morning US time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check the secret is set
+        id: check
+        env:
+          URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          if [ -z "$URL" ]; then echo "BACKUP_DATABASE_URL is not set; skipping."; echo "skip=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Install PostgreSQL 17 client
+        if: steps.check.outputs.skip != '1'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump the studio schema
+        if: steps.check.outputs.skip != '1'
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          name="studio-$(date -u +%Y-%m-%d)"
+          /usr/lib/postgresql/17/bin/pg_dump "$DATABASE_URL" --schema=studio --no-owner --no-privileges --format=custom --file="$name.dump"
+          # Sanity check: the backup must contain the records table.
+          /usr/lib/postgresql/17/bin/pg_restore --list "$name.dump" | grep -q "TABLE DATA studio records"
+          if [ -n "${PASSPHRASE:-}" ]; then
+            gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" --symmetric --cipher-algo AES256 -o "$name.dump.gpg" "$name.dump"
+            rm "$name.dump"
+          fi
+          ls -la studio-*
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.skip != '1'
+        with:
+          name: studio-backup-${{ github.run_id }}
+          path: studio-*
+          retention-days: 30
+          if-no-files-found: error

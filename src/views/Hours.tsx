@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from '../lib/router';
 import { Check, Clock, Download, History, Pencil, Plus, Trash2, Wand, X } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deleteTimeEntry, editTimeEntry, generateClassHours, reviewHours, submitHours, type TimeEntryInput } from '../data/studioActions';
 import { formatDate, formatDateTime } from '../data/selectors';
 import { addDays, entryPay, hoursKindLabels, payPeriodFor, payrollSummary, staffClassIds, staffName } from '../data/studio';
@@ -10,7 +10,7 @@ import { FormModal } from '../components/forms';
 import { Modal } from '../components/Modal';
 import { useConfirm, useRun } from '../components/feedback';
 import { classOptions, download, money, toCsv, useStaffOptions } from '../components/studioUi';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { todayStr } from '../data/ids';
 import type { HoursKind, ID, TimeEntry } from '../data/types';
 

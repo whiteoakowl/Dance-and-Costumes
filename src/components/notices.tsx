@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Bell, Megaphone, Pin, Plus, Trash2 } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deleteAnnouncement, markNoticesRead, saveAnnouncement, type AnnouncementInput } from '../data/studioActions';
 import { formatDateTime } from '../data/selectors';
 import { Card, Field } from './ui';
 import { FormModal } from './forms';
 import { useRun } from './feedback';
 import { classOptions } from './studioUi';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import type { Announcement, ID, Notice } from '../data/types';
 
 /** Schedule-change / cancellation notices addressed to this teacher or family. */

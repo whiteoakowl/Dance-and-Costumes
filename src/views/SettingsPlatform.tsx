@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Bell, Building2, CreditCard, GraduationCap, Upload } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { renameOption, updateSettings, type OptionList } from '../data/actions';
 import { reminderLabels } from '../data/commsActions';
 import { Card, Field } from '../components/ui';

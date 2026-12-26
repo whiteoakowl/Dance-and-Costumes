@@ -1,17 +1,18 @@
 import { useState } from 'react';
 import { Link } from '../lib/router';
 import { CalendarCheck, CheckCircle2, ClipboardSignature, FileSignature, HandCoins, PartyPopper, Ticket } from 'lucide-react';
-import { useDb } from '../data/store';
-import { cancelRegistration, registerForEvent, signPolicy, submitRegistration, type RegistrationInput } from '../data/engagementActions';
+import { useDb } from '../data/useDb';
+import { cancelRegistration, registerForEvent, signPolicy, submitRegistration, validateRegistrationInput, type RegistrationInput } from '../data/engagementActions';
+import { cloudState, isCloud, post } from '../data/cloud';
 import { currentVersion, eligibleDancers, eventCounts, familyPolicies, fundraiserRaised, invoiceBalance } from '../data/platform';
 import { formatDate, formatDateTime, formatTime, fullName } from '../data/selectors';
 import { todayStr } from '../data/ids';
 import { Badge, Card, CheckList, EmptyState, Field, PageHeader } from '../components/ui';
 import { FormModal } from '../components/forms';
-import { useConfirm, useRun } from '../components/feedback';
+import { useConfirm, useRun, useToast } from '../components/feedback';
 import { classWhen, currentYear, money } from '../components/studioUi';
 import { Progress } from '../components/charts';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { BuyTicketsDialog, eventTypeLabels, FundraiserEntryDialog } from './Engagement';
 
 import type { Database, Fundraiser, ID, SignupEvent, TicketedEvent } from '../data/types';
@@ -150,6 +151,11 @@ export function RegistrationForm({ familyId, onDone }: { familyId: ID | null; on
   const blank = (): RegistrationInput => ({ schoolYearId: year?.id ?? null, kind: 'new', familyId, parent: { firstName: '', lastName: '', email: '', phone: '', relationship: 'Parent' }, address: '', dancer: { firstName: '', lastName: '', birthday: '', clothingSize: '', shoeSize: '', level: '', allergies: '', medicalNotes: '' }, existingDancerId: null, classIds: [], dropClassIds: [], emergency: { name: '', relationship: '', phone: '' }, agreedPolicyIds: [], notes: '' });
   const [f, setF] = useState<RegistrationInput>(blank);
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const toast = useToast();
+  // Spam protection: when the form was opened, and a hidden field that only bots fill in.
+  const [startedAt] = useState(() => Date.now());
+  const [website, setWebsite] = useState('');
   const set = (p: Partial<RegistrationInput>) => setF({ ...f, ...p });
   const g = familyId ? db.guardians.find((x) => x.familyId === familyId && x.isPrimary) : undefined;
   const classes = db.classes.filter((c) => c.schoolYearId === f.schoolYearId).sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime));
@@ -175,12 +181,33 @@ export function RegistrationForm({ familyId, onDone }: { familyId: ID | null; on
       onSubmit={(ev) => {
         ev.preventDefault();
         const payload = familyId && g ? { ...f, parent: { firstName: g.firstName, lastName: g.lastName, email: g.email, phone: g.phone, relationship: g.relationship } } : f;
+        if (!familyId && isCloud() && !cloudState().account) {
+          // Public form, online mode: the server checks it (and filters spam) before saving.
+          if (!run(() => validateRegistrationInput(payload))) return;
+          setSending(true);
+          post('/api/public/register', { input: payload, website, startedAt })
+            .then(({ status, body }) => {
+              if (status === 200) {
+                setDone(true);
+                onDone?.();
+              } else toast.error(body.error ?? 'Your registration could not be sent.');
+            })
+            .catch(() => toast.error('No connection. Please check your internet and try again.'))
+            .finally(() => setSending(false));
+          return;
+        }
         if (run(() => submitRegistration(payload), 'Registration sent.')) {
           setDone(true);
           onDone?.();
         }
       }}
     >
+      <div className="hp-field" aria-hidden="true">
+        <label>
+          Website
+          <input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} name="website" />
+        </label>
+      </div>
       <Card title={`Registration — ${year.name}`}>
         {year.registrationEnd && <p className="small faint">Registration closes {formatDate(year.registrationEnd)}.{db.settings.registrationFee > 0 && ` Registration fee: ${money(db.settings.registrationFee)} per new dancer.`}</p>}
         {familyId && (
@@ -320,8 +347,8 @@ export function RegistrationForm({ familyId, onDone }: { familyId: ID | null; on
         <Field label="Anything we should know?">
           <textarea className="input" rows={2} value={f.notes} onChange={(e) => set({ notes: e.target.value })} />
         </Field>
-        <button type="submit" className="btn btn-primary">
-          <ClipboardSignature size={16} /> Submit registration
+        <button type="submit" className="btn btn-primary" disabled={sending}>
+          <ClipboardSignature size={16} /> {sending ? 'Sending…' : 'Submit registration'}
         </button>
       </Card>
     </form>
@@ -513,9 +540,13 @@ export function ParentTicketsPage() {
                   </div>
                   {e.salesOpen > today && <div className="small">Sales open {formatDate(e.salesOpen)}</div>}
                 </div>
-                <button className="btn btn-primary btn-sm" disabled={e.salesOpen > today} onClick={() => setBuying(e)}>
-                  Buy tickets
-                </button>
+                {isCloud() ? (
+                  <span className="small faint">Tickets at the studio office</span>
+                ) : (
+                  <button className="btn btn-primary btn-sm" disabled={e.salesOpen > today} onClick={() => setBuying(e)}>
+                    Buy tickets
+                  </button>
+                )}
               </li>
             ))}
           </ul>

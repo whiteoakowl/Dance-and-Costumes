@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from '../lib/router';
 import { MapPin, Pencil, Plus, Shirt, Trash2, Warehouse , Printer} from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deleteLocation } from '../data/actions';
 import { accessoriesFor, byId, kindOf, sortedLocations } from '../data/selectors';
 import { itemLabels } from '../lib/labels';

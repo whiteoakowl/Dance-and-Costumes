@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { Modal } from './Modal';
 import { Field, SearchSelect, type Option } from './ui';
 import { useRun } from './feedback';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { todayStr } from '../data/ids';
 import {
   progressReasonLabels,
@@ -25,7 +25,7 @@ import {
 import { accessoriesFor, sortedCategories, sortedLocations, WEEKDAYS } from '../data/selectors';
 import type { AvailabilitySlot, CostumeStatus, ID, ItemKind, ProgressReason } from '../data/types';
 import { itemLabels } from '../lib/labels';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 
 interface EditorProps {
   open: boolean;

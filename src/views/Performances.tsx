@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from '../lib/router';
 import { CalendarHeart, Clock, Copy, Download, Import, MapPin, Pencil, Plus, Trash2 , Printer} from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deletePerformance, duplicatePerformance, importShowCasts } from '../data/actions';
 import { buildOverview, byId, castsFor, formatDate, formatDateTime, formatTime, isUpcomingPerformance, ownerDancerIds } from '../data/selectors';
 import { Card, DataTable, EmptyState, PageHeader, ProgressRing, SampleTag, SearchInput, Tabs, type Column } from '../components/ui';

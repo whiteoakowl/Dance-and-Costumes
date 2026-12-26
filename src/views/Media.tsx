@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from '../lib/router';
 import { CalendarX2, Check, Download, Film, FolderOpen, NotebookPen, Pencil, Plus, Trash2, Upload, Video, X } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deleteClassNote, deleteClassVideo, deleteMediaRecord, respondScheduleRequest, saveClassNote, saveClassVideo, submitScheduleRequest, updateMedia, type ClassVideoInput } from '../data/mediaActions';
 import { formatDate, formatDateTime } from '../data/selectors';
 import { staffName } from '../data/studio';
@@ -12,7 +12,7 @@ import { FormModal } from '../components/forms';
 import { useConfirm, useRun, useToast } from '../components/feedback';
 import { MediaPicker, MediaThumb, mediaCategoryLabels, StoredMedia, uploadFiles } from '../components/media';
 import { classOptions, classWhen } from '../components/studioUi';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import type { ClassNote, ClassVideo, Database, ID, MediaCategory, MediaFile, MediaLink, ScheduleRequest } from '../data/types';
 
 const visibilityLabels: Record<MediaFile['visibility'], string> = { management: 'Management only', staff: 'All staff', parents: 'Staff & parents', public: 'Public (website)' };

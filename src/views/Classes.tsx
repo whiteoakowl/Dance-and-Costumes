@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from '../lib/router';
 import { AlertTriangle, ArrowRightLeft, ClipboardCheck, Copy, Pencil, Plus, School, Trash2, UserMinus, UserPlus } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deleteClass, dropDancers, duplicateClass, enrollDancers, moveDancers, promoteFromWaitlist, saveClass, type ClassInput } from '../data/studioActions';
 import { ageFromBirthday, formatDate, formatTime, fullName } from '../data/selectors';
 import { WEEKDAY_NAMES, addDays, attendanceRate, classConflicts, enrolledDancerIds, occurrencesBetween, staffName, waitlistDancerIds } from '../data/studio';
@@ -11,7 +11,7 @@ import { Modal } from '../components/Modal';
 import { useConfirm, useRun } from '../components/feedback';
 import { Avatar } from '../components/photos';
 import { classOptions, classWhen, currentYear, money, useStaffOptions } from '../components/studioUi';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { todayStr } from '../data/ids';
 import type { DanceClass, ID } from '../data/types';
 

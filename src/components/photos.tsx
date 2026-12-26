@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Camera, ChevronLeft, ChevronRight, ImagePlus, Star, Trash2, User } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { addPhotoRecord, deletePhotoRecord, setPhotoCaption, setPrimaryPhoto } from '../data/actions';
 import { newId } from '../data/ids';
 import { deleteImage, processImageFile, saveImage, usePhotoUrl } from '../lib/images';

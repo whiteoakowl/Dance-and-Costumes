@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from '../lib/router';
 import { AlertTriangle, ArrowRightLeft, Ban, Copy, CreditCard, DollarSign, Download, FileText, Gift, Pencil, Plus, Printer, Receipt, RotateCcw, Send, Shirt, Trash2, Wallet } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
+import { isCloud } from '../data/cloud';
 import {
   applyCredit,
   applyLateFees,
@@ -29,7 +30,7 @@ import { useConfirm, useRun, useToast } from '../components/feedback';
 import { BarChart, HBarChart } from '../components/charts';
 import { download, money, toCsv, classOptions, currentYear } from '../components/studioUi';
 import { openPrint } from './Print';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { todayStr, newId } from '../data/ids';
 import { addDays } from '../data/studio';
 import type { Database, ID, Invoice, InvoiceLine, InvoiceSource, Payment, PaymentMethod } from '../data/types';
@@ -1221,7 +1222,10 @@ export function ParentBillingPage() {
   const pays = db.payments.filter((p) => p.familyId === familyId).sort((a, b) => b.date.localeCompare(a.date));
   const credits = db.credits.filter((c) => c.familyId === familyId);
   const refunds = db.refunds.filter((r) => r.familyId === familyId);
+  const toast = useToast();
   const open = (i: Invoice) => {
+    // Online, payments can only be recorded by the studio (until a real card processor like Stripe is connected).
+    if (isCloud()) return toast.info('Online card payments aren’t connected yet. Please pay the studio office (cash, check or card in person).');
     key.current = `${i.id}:${Date.now()}`;
     setAmount(Math.max(0, invoiceBalance(db, i)));
     setPaying(i);

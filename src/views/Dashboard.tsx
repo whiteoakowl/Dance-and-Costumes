@@ -5,7 +5,7 @@ import { StudioOverview } from './StudioOverview';
 import { todayHeading } from '../data/time';
 import { Link } from '../lib/router';
 import { CalendarHeart, CheckCircle2, Clock, Plus, Scissors, Shirt, Sparkles, Theater, Users, Warehouse, Wrench , HandHeart, Wand2} from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { itemLabels } from '../lib/labels';
 import { Card, EmptyState, PageHeader, ProgressRing, StatCard, StatusBadge } from '../components/ui';
 import { useEditors } from '../components/editors';

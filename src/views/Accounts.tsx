@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Modal } from '../components/Modal';
+import { cloudState, post, useCloud } from '../data/cloud';
 import { useNavigate } from '../lib/router';
 import { Eye, KeyRound, Mail, Pencil, Plus, Power, Trash2 } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import { deleteAccount, saveAccount, setAccountActive, touchAccount, type AccountInput } from '../data/studioActions';
 import { PERMISSIONS, ROLE_DEFAULTS, permissionsOf, portalLabels, portalOf, roleLabels, staffName, type Permission } from '../data/studio';
 import { formatDateTime, fullName } from '../data/selectors';
@@ -25,6 +27,16 @@ export function AccountsPage() {
   const [role, setRole] = useState('');
   const [status, setStatus] = useState('active');
   const [editing, setEditing] = useState<ID | 'new' | null>(null);
+  const cloud = useCloud();
+  const [link, setLink] = useState<{ url: string; kind: string; email: string; name: string; days: number } | null>(null);
+
+  /** Online mode: one-time sign-up or reset link for the office to send. */
+  const makeLink = async (a: UserAccount, kind: 'invite' | 'reset') => {
+    if (cloudState().pending > 0) return toast.error('Still saving your last changes. Try again in a moment.');
+    const { status, body } = await post<{ token?: string; error?: string; email?: string; expiresInDays?: number }>('/api/auth/link', { accountId: a.id, kind }).catch(() => ({ status: 0, body: { error: 'No connection.' } as { error: string; token?: string; email?: string; expiresInDays?: number } }));
+    if (status !== 200 || !body.token) return toast.error(body.error ?? 'Could not create the link.');
+    setLink({ url: `${location.origin}/welcome#${body.token}`, kind, email: body.email ?? a.email, name: a.displayName, days: body.expiresInDays ?? 7 });
+  };
 
   const linked = (a: UserAccount) => {
     if (a.staffId) return staffName(db.staff.find((s) => s.id === a.staffId)) || 'Removed staff';
@@ -82,6 +94,16 @@ export function AccountsPage() {
               <Eye size={13} /> View as
             </button>
           )}
+          {cloud.mode === 'cloud' && a.active && (
+            <>
+              <button className="btn btn-ghost btn-sm" title="Make a one-time sign-up link to send them" onClick={() => void makeLink(a, 'invite')}>
+                <Mail size={13} /> Invite
+              </button>
+              <button className="icon-btn" aria-label={`Password reset link for ${a.displayName}`} title="Password reset link" onClick={() => void makeLink(a, 'reset')}>
+                <KeyRound size={15} />
+              </button>
+            </>
+          )}
           <button className="icon-btn" aria-label={`Edit ${a.displayName}`} onClick={() => setEditing(a.id)}>
             <Pencil size={15} />
           </button>
@@ -110,9 +132,11 @@ export function AccountsPage() {
         subtitle="Logins for staff, parents and dancers, their roles and what each can see"
         actions={
           <>
-            <button className="btn btn-ghost" onClick={notAvailable}>
-              <Mail size={16} /> Send invitation
-            </button>
+            {cloud.mode !== 'cloud' && (
+              <button className="btn btn-ghost" onClick={notAvailable}>
+                <Mail size={16} /> Send invitation
+              </button>
+            )}
             <button className="btn btn-primary" onClick={() => setEditing('new')}>
               <Plus size={16} /> Add account
             </button>
@@ -120,10 +144,35 @@ export function AccountsPage() {
         }
       />
       <div className="hint-bar">
-        <span>
-          <KeyRound size={14} /> <strong>Browser-only mode:</strong> accounts let you preview each portal with “View as”. Real sign-in, invitations and password resets need online accounts, which aren't set up yet.
-        </span>
+        {cloud.mode === 'cloud' ? (
+          <span>
+            <KeyRound size={14} /> <strong>Invite-only sign-in:</strong> nobody can create their own account. Add the account with their email, then press <strong>Invite</strong> and send them the link. Links work once and expire.
+          </span>
+        ) : (
+          <span>
+            <KeyRound size={14} /> <strong>Browser-only mode:</strong> accounts let you preview each portal with “View as”. Real sign-in, invitations and password resets need online accounts, which aren't set up yet.
+          </span>
+        )}
       </div>
+      <Modal open={!!link} onClose={() => setLink(null)} title={link?.kind === 'reset' ? 'Password reset link' : 'Sign-up link'} subtitle={link ? `For ${link.name} · ${link.email}` : ''} size="sm">
+        {link && (
+          <div className="stack">
+            <p className="small">Send this link to {link.name}. It works once and expires in {link.days === 1 ? '24 hours' : `${link.days} days`}. Anyone with the link can use it, so send it only to them.</p>
+            <input className="input" readOnly value={link.url} onFocus={(e) => e.target.select()} aria-label="Link" />
+            <div className="row-gap">
+              <button className="btn btn-primary" onClick={() => navigator.clipboard?.writeText(link.url).then(() => toast.success('Link copied.'), () => toast.error('Copy the link from the box.'))}>
+                Copy link
+              </button>
+              <a
+                className="btn btn-ghost"
+                href={`mailto:${encodeURIComponent(link.email)}?subject=${encodeURIComponent(link.kind === 'reset' ? 'Reset your studio password' : 'Your studio sign-in')}&body=${encodeURIComponent(`Hi ${link.name},\n\n${link.kind === 'reset' ? 'Use this link to choose a new password' : 'Use this link to create your sign-in'} (it works once):\n${link.url}\n`)}`}
+              >
+                <Mail size={14} /> Email it
+              </a>
+            </div>
+          </div>
+        )}
+      </Modal>
       <Card>
         <div className="toolbar">
           <SearchInput value={q} onChange={setQ} placeholder="Search name, email, linked person…" />

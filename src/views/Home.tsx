@@ -1,5 +1,5 @@
 import { Navigate } from '../lib/router';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import { portalHome } from '../lib/nav';
 import { Dashboard } from './Dashboard';
 

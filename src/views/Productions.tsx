@@ -28,7 +28,7 @@ import {
   Undo2,
   Users,
 } from 'lucide-react';
-import { useDb } from '../data/store';
+import { useDb } from '../data/useDb';
 import {
   addAllClassesToRecital,
   cancelCheckout,
@@ -69,7 +69,7 @@ import { useConfirm, useRun, useToast } from '../components/feedback';
 import { classOptions, currentYear, useStaffOptions } from '../components/studioUi';
 import { openPrint } from './Print';
 import { clockAt } from './PrintPlatform';
-import { useViewer } from '../lib/session';
+import { useViewer } from '../lib/useViewer';
 import type { CheckInStatus, CostumeCheckout, Database, ID, LineupItem, Recital, RecitalNumber } from '../data/types';
 
 const costumeOptions = (db: Database): Option[] =>
