@@ -59,6 +59,28 @@ export async function promptInstall(): Promise<boolean> {
   return outcome === 'accepted';
 }
 
+const OFFER_KEY = 'studio-manager/install-offer';
+
+/** Called on log in: queue the one-time install offer if this device hasn't had it yet. */
+export function queueInstallOffer() {
+  try {
+    if (!localStorage.getItem(OFFER_KEY)) localStorage.setItem(OFFER_KEY, 'pending');
+  } catch {
+    /* ignore */
+  }
+}
+
+/** True once, after the first log in on this device; later calls return false. */
+export function consumeInstallOffer() {
+  try {
+    if (localStorage.getItem(OFFER_KEY) !== 'pending') return false;
+    localStorage.setItem(OFFER_KEY, 'shown');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function subscribe(l: () => void) {
   listeners.add(l);
   return () => listeners.delete(l);

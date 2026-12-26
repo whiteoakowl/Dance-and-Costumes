@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeftRight, Eye, Globe, Lock, LogOut, Menu, Settings, Sparkles, X } from 'lucide-react';
-import { InstallAppButton } from './InstallApp';
+import { InstallAppButton, InstallOffer } from './InstallApp';
 import { DancerMark } from './DancerMark';
 import { useDb } from '../data/store';
 import { countSampleRecords } from '../data/actions';
@@ -78,6 +78,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className={`app portal-${v.portal} ${open ? 'nav-open' : ''}`}>
+      <InstallOffer />
       <aside className="sidebar" aria-label="Main navigation">
         <div className="brand">
           <div className="brand-mark logo" aria-hidden>

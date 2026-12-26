@@ -84,6 +84,7 @@ One central database feeds five portals. **Viewing as** (bottom of the sidebar) 
 
 ## Install as an app & log in
 
+- **First log in:** the first time someone logs in on a device, a "Get the app" window offers to install it (once per device; never inside the installed app).
 - **Install the app:** the site is an installable web app (PWA). Use **Install app** in the sidebar, on the log-in page or "Get the app" in the website footer. Chrome / Edge / Android install in one click; on iPhone & iPad the button shows the Safari steps (**Share → Add to Home Screen**). The app has its own icon (a dancer silhouette), opens in its own window and works offline.
 - **Log in:** the public website has a **Log in** button (`#/login`). People enter the email the studio has for them (on their account, or on the linked staff member or parent) and go straight to their portal. **Log out** is at the bottom of the sidebar. In browser-only mode this is a convenience, not security — see below.
 

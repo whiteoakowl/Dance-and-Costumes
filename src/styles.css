@@ -3553,3 +3553,7 @@ tr.row-warn td { background: #fdf3e6; }
 }
 .brand-mark.logo { background: none; box-shadow: 0 6px 16px rgba(168, 103, 109, 0.3); border-radius: 50%; overflow: hidden; }
 .dancer-mark { display: block; border-radius: 50%; }
+.install-offer { display: grid; justify-items: center; gap: 12px; text-align: center; }
+.install-offer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; text-align: left; }
+.install-offer li { display: flex; align-items: center; gap: 8px; }
+.install-offer li svg { color: var(--rose-deep); flex: none; }

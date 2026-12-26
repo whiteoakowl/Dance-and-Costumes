@@ -7,6 +7,7 @@ import { portalLabels, portalOf, roleLabels } from '../data/studio';
 import { findAccountByEmail, setViewer } from '../lib/session';
 import { portalHome } from '../lib/nav';
 import { InstallAppButton } from '../components/InstallApp';
+import { queueInstallOffer } from '../lib/pwa';
 import type { UserAccount } from '../data/types';
 
 /** Sign-in page reached from the public website's "Log in" button. */
@@ -17,6 +18,7 @@ export function LoginPage() {
   const [error, setError] = useState('');
   const enter = (a: UserAccount) => {
     setViewer(a.id);
+    queueInstallOffer();
     try {
       touchAccount(a.id);
     } catch {
