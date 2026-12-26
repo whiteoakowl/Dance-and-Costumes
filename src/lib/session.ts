@@ -64,6 +64,34 @@ export function useViewer(): Viewer {
   return buildViewer(db, resolveViewer(db, id));
 }
 
+/** Forget who is signed in on this device (browser-only mode). */
+export function signOut() {
+  viewerId = null;
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+  listeners.forEach((l) => l());
+}
+
+/**
+ * Find the active account for an email address: the account's own email, or
+ * the email of the staff member / parent it is linked to.
+ */
+export function findAccountByEmail(db: Database, email: string): UserAccount | undefined {
+  const e = email.trim().toLowerCase();
+  if (!e) return undefined;
+  const same = (x?: string | null) => !!x && x.trim().toLowerCase() === e;
+  return (db.accounts ?? []).find(
+    (a) =>
+      a.active &&
+      (same(a.email) ||
+        (a.staffId && same(db.staff.find((s) => s.id === a.staffId)?.email)) ||
+        (a.guardianId && same(db.guardians.find((g) => g.id === a.guardianId)?.email))),
+  );
+}
+
 /** Name recorded in logs and audit trails for the current viewer. */
 export function actorName() {
   const db = getDb();

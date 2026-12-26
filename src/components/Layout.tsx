@@ -1,11 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeftRight, Eye, Lock, Menu, Settings, Sparkles, X } from 'lucide-react';
+import { ArrowLeftRight, Eye, Globe, Lock, LogOut, Menu, Settings, Sparkles, X } from 'lucide-react';
+import { InstallAppButton } from './InstallApp';
+import { DancerMark } from './DancerMark';
 import { useDb } from '../data/store';
 import { countSampleRecords } from '../data/actions';
 import { touchAccount } from '../data/studioActions';
 import { portalLabels, portalOf, roleLabels } from '../data/studio';
-import { setViewer, useViewer } from '../lib/session';
+import { setViewer, signOut, useViewer } from '../lib/session';
 import { inboxFor, notificationsFor } from '../data/commsActions';
 import { NAV_ITEMS, canVisit, portalHome } from '../lib/nav';
 import { EmptyState } from './ui';
@@ -59,6 +61,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const v = useViewer();
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   useEffect(() => {
     setOpen(false);
     window.scrollTo(0, 0);
@@ -77,8 +80,8 @@ export function Layout({ children }: { children: ReactNode }) {
     <div className={`app portal-${v.portal} ${open ? 'nav-open' : ''}`}>
       <aside className="sidebar" aria-label="Main navigation">
         <div className="brand">
-          <div className="brand-mark" aria-hidden>
-            <Sparkles size={18} />
+          <div className="brand-mark logo" aria-hidden>
+            <DancerMark size={40} />
           </div>
           <div>
             <div className="brand-name">{db.settings.studioName === 'Your Dance Studio' ? 'Studio Manager' : db.settings.studioName}</div>
@@ -125,6 +128,24 @@ export function Layout({ children }: { children: ReactNode }) {
               <span>Settings</span>
             </NavLink>
           )}
+          <div className="nav-actions">
+            <InstallAppButton className="nav-link nav-btn" />
+            <a href="#/site" className="nav-link">
+              <Globe size={18} />
+              <span>Public website</span>
+            </a>
+            <button
+              type="button"
+              className="nav-link nav-btn"
+              onClick={() => {
+                signOut();
+                navigate('/login');
+              }}
+            >
+              <LogOut size={18} />
+              <span>Log out</span>
+            </button>
+          </div>
         </div>
       </aside>
       <div className="scrim" onClick={() => setOpen(false)} />

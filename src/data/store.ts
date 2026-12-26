@@ -194,6 +194,8 @@ export function normalizeDatabase(raw: unknown): Database {
   }
   // Version 6 added fittings, picture day, volunteer sign-ups and checklists.
   if (fromVersion < 6 && db.dancers.some((d) => d.isSample) && !db.scheduleDays.length && !db.taskLists.length) addSamplePlanning(db);
+  // The website's portal-login buttons now go to the sign-in page.
+  for (const page of db.sitePages) for (const b of [...(page.draft ?? []), ...(page.live ?? [])]) if (b.buttonLink === '#/portals') b.buttonLink = '#/login';
   db.meta.schemaVersion = SCHEMA_VERSION;
   return db;
 }

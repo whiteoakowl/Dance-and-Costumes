@@ -82,6 +82,11 @@ One central database feeds five portals. **Viewing as** (bottom of the sidebar) 
 | **Volunteer Sign-ups** | Sign-up forms with a list of jobs (date, time, people needed, skill, description), a deadline and one-click "common recital jobs". Families sign up in the Parent Portal (**Volunteer**) or anyone can use the public link (`#/volunteer/<id>`). Sign-ups are matched to existing volunteers by email, or create a new volunteer record. Staff add people (best matches by availability and skill first), set Confirmed / Checked in / No-show, move people between jobs, email everyone signed up, and print a sign-up sheet with blank lines for open spots. Each volunteer's profile lists their sign-ups |
 | **Checklists & To-Dos** | Checklists you reuse (reset, duplicate) and to-do lists with due dates, owners (staff or volunteers), priority and notes. Type or paste several lines to add many items at once; reorder, filter, clear completed, archive and print. **Due soon** and **Assigned to me** views; lists can be office-only or shared with teachers and performance staff |
 
+## Install as an app & log in
+
+- **Install the app:** the site is an installable web app (PWA). Use **Install app** in the sidebar, on the log-in page or "Get the app" in the website footer. Chrome / Edge / Android install in one click; on iPhone & iPad the button shows the Safari steps (**Share → Add to Home Screen**). The app has its own icon (a dancer silhouette), opens in its own window and works offline.
+- **Log in:** the public website has a **Log in** button (`#/login`). People enter the email the studio has for them (on their account, or on the linked staff member or parent) and go straight to their portal. **Log out** is at the bottom of the sidebar. In browser-only mode this is a convenience, not security — see below.
+
 ## Not connected yet (by design)
 
 - **Logins** are a "Viewing as" preview, not secure sign-in.
@@ -112,7 +117,7 @@ npm test         # data-layer tests
 npm run build    # production build in dist/
 ```
 
-The build is a static site, so it can be hosted anywhere. Pushes to `main` are tested, then deployed to GitHub Pages by `.github/workflows/deploy.yml`. In the repository settings, set **Pages → Source** to **GitHub Actions** once.
+The build is a static site, so it can be hosted anywhere. `netlify.toml` is included for Netlify (build `npm run build`, publish `dist`); no environment variables are needed to run it. Pushes to `main` are tested, then deployed to GitHub Pages by `.github/workflows/deploy.yml`. In the repository settings, set **Pages → Source** to **GitHub Actions** once.
 
 ## Tech
 

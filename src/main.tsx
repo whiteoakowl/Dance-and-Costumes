@@ -48,6 +48,8 @@ import { FinancePage, InvoiceDetailPage, ParentBillingPage } from './pages/Finan
 import { collectGarbage } from './lib/images';
 import { collectFileGarbage } from './lib/files';
 import { getDb } from './data/store';
+import { setupPwa } from './lib/pwa';
+import { LoginPage } from './pages/Login';
 import { ParentAppointmentsPage, ScheduleDetailPage, ScheduleListPage } from './pages/Scheduling';
 import { ParentVolunteerPage, PublicVolunteerPage, VolunteerFormPage, VolunteerSignupsPage } from './pages/VolunteerSignups';
 import { TaskListPage, TasksPage } from './pages/Tasks';
@@ -62,6 +64,7 @@ function App() {
             {/* Printable reports render without the app chrome. */}
             <Route path="/print/:report" element={<PrintPage />} />
             <Route path="/register" element={<PublicRegisterPage />} />
+            <Route path="/login" element={<LoginPage />} />
             <Route path="/volunteer/:id" element={<PublicVolunteerPage />} />
             <Route path="/site" element={<PublicSitePage />} />
             <Route path="/site/:slug" element={<PublicSitePage />} />
@@ -195,6 +198,8 @@ setInterval(() => backgroundJobs(true), 15 * 60_000);
 // Tidy up stored photo files that no longer belong to any record.
 setTimeout(() => collectGarbage(new Set((getDb().photos ?? []).map((p) => p.id))), 3000);
 setTimeout(() => collectFileGarbage(new Set((getDb().media ?? []).map((m) => m.id))), 4000);
+
+setupPwa();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

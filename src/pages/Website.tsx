@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Globe, GripVertical, Laptop, Monitor, Palette, Plus, Smartphone, Tablet, Trash2, Undo2, Upload } from 'lucide-react';
+import { InstallAppButton } from '../components/InstallApp';
+import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Globe, GripVertical, Laptop, LogIn, Monitor, Palette, Plus, Smartphone, Tablet, Trash2, Undo2, Upload } from 'lucide-react';
 import { useDb } from '../data/store';
 import { addPage, blockLabels, deletePage, discardDraft, hasUnpublished, newBlock, pageTemplates, publishPage, reorderPages, saveSiteStyle, setDraftBlocks, unpublishPage, updatePageMeta } from '../data/website';
 import { formatDate, formatDateTime, formatTime } from '../data/selectors';
@@ -533,6 +534,9 @@ function SiteChrome({ db, current, children }: { db: Database; current: string; 
             </a>
           ))}
         </nav>
+        <a href="#/login" className="site-login">
+          <LogIn size={15} /> Log in
+        </a>
       </header>
       <main>{children}</main>
       <footer className="site-footer">
@@ -545,7 +549,10 @@ function SiteChrome({ db, current, children }: { db: Database; current: string; 
           {db.settings.businessHours}
           {db.settings.socialLinks && <div>{db.settings.socialLinks}</div>}
           <div>
-            <a href="#/portals">Parent & staff portal</a>
+            <a href="#/login">Parent & staff log in</a>
+          </div>
+          <div className="site-install">
+            <InstallAppButton className="linkish small" label="Get the app" />
           </div>
         </div>
       </footer>
